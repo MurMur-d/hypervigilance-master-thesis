@@ -175,6 +175,7 @@ howto_ui <- accordion(
               "It appears mainly when stressors arrive often (high LA) and vigilance is cheap (low K)."),
       tags$li(strong("Reactive"), " hypervigilance: staying vigilant right after a stressor, in case it lingers or comes back. ",
               "In the thesis this is the main source of hypervigilance."),
+      tags$li("This captures the ", em("acute"), " form of hypervigilance (vigilance around a threat that then doesn't come), not the chronic form described clinically."),
       tags$li("Move a slider on the left and the charts update within a second or two. In the charts, ",
               tags$span(class = "hv-dot", style = "background:var(--hv-orange)"), "orange means vigilant and ",
               tags$span(class = "hv-dot", style = "background:var(--hv-blue)"), "blue means relaxed. Hover over anything for exact numbers.")
