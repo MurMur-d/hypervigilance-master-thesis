@@ -8,7 +8,7 @@ Core packages used by the app and analysis include:
 
 ```r
 install.packages(c(
-  "shiny", "shinycssloaders", "shinyjs", "shinyBS", "bslib", "plotly",
+  "shiny", "shinycssloaders", "bslib", "plotly",
   "dplyr", "ggplot2", "tidyr", "purrr", "tibble", "future",
   "future.apply", "memoise", "forcats", "patchwork", "here", "fs",
   "cowplot", "scales", "ggalluvial", "ggforce", "ggnewscale",
