@@ -8,18 +8,47 @@
 # ==============================================================================
 
 # ---- Colours (validated categorical slots; see app/README.md) ----------------
-COL_ACTION <- c("Vigilant" = "#f47230", "Relaxed" = "#257de0", "Tie" = "#b8b8b8")
-COL_STATE  <- c("Relaxed, no stressor (C)"   = "#257de0",
-                "Hypervigilant (K)"          = "#f47230",
-                "Prepared (Kd)"              = "#00b894",
-                "Exposed (CD)"               = "#f2a600",
-                "Dead"                       = "#8c8c8c")
+# Two modes: light and dark. Dark uses the same hues stepped for a dark surface.
+# Plots read the current mode from getOption("hv.dark"), which the server sets
+# right before building each chart (see with_plot_mode() in app.R).
+.HV_PAL <- list(
+  light = list(
+    blue = "#257de0", orange = "#f47230", aqua = "#00b894", yellow = "#f2a600",
+    magenta = "#ee7fac", violet = "#6a4ce2", grey = "#8c8c8c", tie = "#b8b8b8", first = "#c4c4c4",
+    text = "#191919", text2 = "#666666", grid = "#ececec", axis = "#bdbdbd",
+    surface = "#ffffff", hover_bg = "#ffffff", hover_border = "#d0d0d0", ring = "#191919",
+    band = "rgba(37,125,224,0.18)",
+    seq = list(c(0, "#f4f8fd"), c(0.15, "#cce3fd"), c(0.35, "#84b9f3"),
+               c(0.55, "#338ced"), c(0.75, "#2370cd"), c(1, "#0e3d7e"))
+  ),
+  dark = list(
+    blue = "#338ced", orange = "#e76624", aqua = "#00a888", yellow = "#d28e05",
+    magenta = "#e24d8b", violet = "#9887ef", grey = "#6e6e6e", tie = "#7a7a7a", first = "#5c5c5c",
+    text = "#efefef", text2 = "#9c9c9c", grid = "#2c2f35", axis = "#4a4e55",
+    surface = "#1c1e22", hover_bg = "#26292e", hover_border = "#4a4e55", ring = "#efefef",
+    band = "rgba(51,140,237,0.25)",
+    seq = list(c(0, "#1f2631"), c(0.15, "#0e3d7e"), c(0.35, "#1b64be"),
+               c(0.55, "#338ced"), c(0.75, "#84b9f3"), c(1, "#cce3fd"))
+  )
+)
+hv_pal <- function() .HV_PAL[[if (isTRUE(getOption("hv.dark", FALSE))) "dark" else "light"]]
+
+col_action <- function(P = hv_pal()) c("Vigilant" = P$orange, "Relaxed" = P$blue, "Tie" = P$tie)
+col_state  <- function(P = hv_pal()) c("Relaxed, no stressor (C)" = P$blue, "Hypervigilant (K)" = P$orange,
+                                       "Prepared (Kd)" = P$aqua, "Exposed (CD)" = P$yellow, "Dead" = P$grey)
+col_mech   <- function(P = hv_pal()) c("Anticipatory" = P$violet, "Reactive" = P$aqua, "First step" = P$first)
+col_model  <- function(P = hv_pal()) c(P$blue, P$orange, P$aqua, P$yellow, P$magenta)
+
+# Static names (order matters) used for factor levels and the HTML legends.
+COL_ACTION <- col_action(.HV_PAL$light)
+COL_STATE  <- col_state(.HV_PAL$light)
+# CSS variable names for the HTML legend chips (values set in app.R per mode).
+CSS_VAR <- c("Vigilant" = "--hv-orange", "Relaxed" = "--hv-blue", "Tie" = "--hv-tie",
+             "Relaxed, no stressor (C)" = "--hv-blue", "Hypervigilant (K)" = "--hv-orange",
+             "Prepared (Kd)" = "--hv-aqua", "Exposed (CD)" = "--hv-yellow", "Dead" = "--hv-grey")
+
 STATE_LABELS <- c(C = "Relaxed, no stressor (C)", K = "Hypervigilant (K)",
                   Kd = "Prepared (Kd)", CD = "Exposed (CD)", DEAD = "Dead")
-COL_MECH   <- c("Anticipatory" = "#6a4ce2", "Reactive" = "#00b894", "First step" = "#c4c4c4")
-COL_MODEL  <- c("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac")
-SEQ_BLUE   <- list(c(0, "#f4f8fd"), c(0.15, "#cce3fd"), c(0.35, "#84b9f3"),
-                   c(0.55, "#338ced"), c(0.75, "#2370cd"), c(1, "#0e3d7e"))
 
 LABEL_NAMES <- c(PRIOR = "Start (nothing observed yet)",
                  C  = "Last step: relaxed, no stressor (C)",
@@ -44,15 +73,20 @@ PARAM_NAMES <- c(K = "Vigilance cost K", C = "Relaxed cost C", D = "Damage when 
                  LL = "Stressor leaving LL", T_steps = "Time horizon T", h0 = "Maximum health H0")
 
 .base_layout <- function(p, xlab = NULL, ylab = NULL, ...) {
+  P <- hv_pal()
+  axis_tpl <- list(gridcolor = P$grid, linecolor = P$axis, zeroline = FALSE,
+                   tickfont = list(color = P$text2), title = list(font = list(color = P$text)))
   p |>
     plotly::layout(
-      font = list(family = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", size = 13, color = "#191919"),
+      template = list(layout = list(xaxis = axis_tpl, yaxis = axis_tpl,
+                                    annotationdefaults = list(font = list(color = P$text)))),
+      font = list(family = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", size = 13, color = P$text),
       paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)",
-      xaxis = list(title = xlab, gridcolor = "#ececec", zeroline = FALSE, linecolor = "#bdbdbd"),
-      yaxis = list(title = ylab, gridcolor = "#ececec", zeroline = FALSE, linecolor = "#bdbdbd"),
+      xaxis = list(title = xlab, gridcolor = P$grid, zeroline = FALSE, linecolor = P$axis),
+      yaxis = list(title = ylab, gridcolor = P$grid, zeroline = FALSE, linecolor = P$axis),
       legend = list(orientation = "h", x = 0, y = 1.02, xanchor = "left", yanchor = "bottom",
                     bgcolor = "rgba(0,0,0,0)", traceorder = "normal"),
-      hoverlabel = list(bgcolor = "#ffffff", bordercolor = "#d0d0d0", font = list(color = "#191919")),
+      hoverlabel = list(bgcolor = P$hover_bg, bordercolor = P$hover_border, font = list(color = P$text)),
       margin = list(l = 60, r = 20, t = 50, b = 50),
       ...
     ) |>
@@ -65,7 +99,7 @@ explorer_empty_plot <- function(msg) {
   plotly::plot_ly(type = "scatter", mode = "markers") |>
     plotly::layout(
       xaxis = list(visible = FALSE), yaxis = list(visible = FALSE),
-      annotations = list(list(text = msg, showarrow = FALSE, font = list(size = 15, color = "#666666"))),
+      annotations = list(list(text = msg, showarrow = FALSE, font = list(size = 15, color = hv_pal()$text2))),
       paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)"
     ) |>
     plotly::config(displayModeBar = FALSE)
@@ -76,9 +110,11 @@ explorer_empty_plot <- function(msg) {
   out
 }
 .action_code <- function(a) ifelse(a == "High", 2, ifelse(a == "Tie", 1, ifelse(a == "Low", 0, NA)))
-.action_scale <- list(c(0, COL_ACTION[["Relaxed"]]), c(0.3333, COL_ACTION[["Relaxed"]]),
-                      c(0.3334, COL_ACTION[["Tie"]]), c(0.6666, COL_ACTION[["Tie"]]),
-                      c(0.6667, COL_ACTION[["Vigilant"]]), c(1, COL_ACTION[["Vigilant"]]))
+.action_scale <- function() {
+  A <- col_action()
+  list(c(0, A[["Relaxed"]]), c(0.3333, A[["Relaxed"]]), c(0.3334, A[["Tie"]]), c(0.6666, A[["Tie"]]),
+       c(0.6667, A[["Vigilant"]]), c(1, A[["Vigilant"]]))
+}
 
 # Legend chips for discrete heatmaps (plotly heatmaps have no discrete legend),
 # rendered as HTML next to the chart.
@@ -87,7 +123,7 @@ legend_chips <- function(cols) {
     class = "hv-legend",
     lapply(names(cols), function(nm) shiny::tags$span(
       class = "hv-chip",
-      shiny::tags$span(class = "hv-swatch", style = paste0("background:", cols[[nm]], ";")), nm))
+      shiny::tags$span(class = "hv-swatch", style = paste0("background:var(", CSS_VAR[[nm]], ");")), nm))
   )
 }
 
@@ -109,7 +145,7 @@ plot_policy_basic <- function(pol) {
     "<b>%s</b><br>Decision at time %d: <b>%s</b><br>Expected cost if vigilant: %.2f<br>Expected cost if relaxed: %.2f<br>Advantage of vigilance: %+.2f",
     pol$label_name, as.integer(pol$time), .action_label(pol$optimal_action), pol$fc_high, pol$fc_low, pol$adv)
   plotly::plot_ly(pol, x = ~time, y = ~label_name, z = ~code, type = "heatmap",
-                  colorscale = .action_scale, zmin = 0, zmax = 2, showscale = FALSE,
+                  colorscale = .action_scale(), zmin = 0, zmax = 2, showscale = FALSE,
                   text = ~hover, hoverinfo = "text", xgap = 2, ygap = 2) |>
     .base_layout(xlab = "Decision time (0 = before anything is observed)", ylab = "") |>
     plotly::layout(xaxis = list(dtick = 1, showgrid = FALSE), yaxis = list(showgrid = FALSE),
@@ -121,7 +157,8 @@ plot_vigilance_advantage <- function(pol) {
   pol$adv <- pol$fc_low - pol$fc_high
   pol$group <- ifelse(pol$label == "CD", "After a stressor",
                       ifelse(pol$label == "C", "After a safe step", "Start"))
-  pal <- c("After a safe step" = COL_MODEL[1], "After a stressor" = COL_MODEL[2], "Start" = "#666666")
+  P <- hv_pal()
+  pal <- c("After a safe step" = P$blue, "After a stressor" = P$orange, "Start" = P$text2)
   plotly::plot_ly(pol, x = ~time, y = ~adv, color = ~group, colors = pal,
                   type = "scatter", mode = "lines+markers",
                   line = list(width = 2), marker = list(size = 8),
@@ -130,7 +167,7 @@ plot_vigilance_advantage <- function(pol) {
     .base_layout(xlab = "Decision time", ylab = "Cost saved by being vigilant") |>
     plotly::layout(xaxis = list(dtick = 1),
                    shapes = list(list(type = "line", xref = "paper", x0 = 0, x1 = 1, y0 = 0, y1 = 0,
-                                      line = list(color = "#888888", dash = "dot", width = 1))))
+                                      line = list(color = hv_pal()$text2, dash = "dot", width = 1))))
 }
 
 # ---- Policy: health model (time x health, one panel per last state) -----------
@@ -147,7 +184,7 @@ plot_policy_health <- function(pol) {
                         titles[[lab]], as.integer(df$time), as.integer(df$health),
                         .action_label(df$optimal_action), df$fc_high, df$fc_low)
     plotly::plot_ly(df, x = ~time, y = ~health, z = ~code, type = "heatmap",
-                    colorscale = .action_scale, zmin = 0, zmax = 2, showscale = FALSE,
+                    colorscale = .action_scale(), zmin = 0, zmax = 2, showscale = FALSE,
                     text = ~hover, hoverinfo = "text", xgap = 1, ygap = 0) |>
       plotly::layout(xaxis = list(title = ""), yaxis = list(title = ""))
   })
@@ -172,8 +209,8 @@ plot_state_shares <- function(shares) {
   shares$state_name <- factor(STATE_LABELS[shares$state], levels = names(COL_STATE))
   shares <- shares[!is.na(shares$state_name), ]
   shares <- shares[order(shares$state_name, shares$time), ]
-  plotly::plot_ly(shares, x = ~time, y = ~share, color = ~state_name, colors = COL_STATE,
-                  type = "bar", marker = list(line = list(color = "#ffffff", width = 1)),
+  plotly::plot_ly(shares, x = ~time, y = ~share, color = ~state_name, colors = col_state(),
+                  type = "bar", marker = list(line = list(color = hv_pal()$surface, width = 1)),
                   text = ~sprintf("Time %d<br>%s: %.1f%%", time, state_name, 100 * share),
                   hoverinfo = "text", textposition = "none") |>
     .base_layout(xlab = "Time step", ylab = "Share of agents") |>
@@ -183,9 +220,9 @@ plot_state_shares <- function(shares) {
 
 plot_hv_time <- function(hvt) {
   hvt <- hvt[hvt$rate > 0 | hvt$mechanism != "First step", ]
-  hvt$mechanism <- factor(hvt$mechanism, levels = names(COL_MECH))
-  plotly::plot_ly(hvt, x = ~time, y = ~rate, color = ~mechanism, colors = COL_MECH, type = "bar",
-                  marker = list(line = list(color = "#ffffff", width = 1)),
+  hvt$mechanism <- factor(hvt$mechanism, levels = names(col_mech()))
+  plotly::plot_ly(hvt, x = ~time, y = ~rate, color = ~mechanism, colors = col_mech(), type = "bar",
+                  marker = list(line = list(color = hv_pal()$surface, width = 1)),
                   text = ~sprintf("Time %d<br>%s: %.1f%% of safe steps", time, mechanism, 100 * rate),
                   hoverinfo = "text", textposition = "none") |>
     .base_layout(xlab = "Time step", ylab = "Share of safe steps vigilant") |>
@@ -195,8 +232,8 @@ plot_hv_time <- function(hvt) {
 plot_health_time <- function(ht, h0) {
   plotly::plot_ly(ht, x = ~time) |>
     plotly::add_ribbons(ymin = ~q10, ymax = ~q90, name = "Middle 80% of agents",
-                        fillcolor = "rgba(37,125,224,0.18)", line = list(width = 0), hoverinfo = "skip") |>
-    plotly::add_lines(y = ~mean, name = "Mean health", line = list(color = COL_MODEL[1], width = 2),
+                        fillcolor = hv_pal()$band, line = list(width = 0), hoverinfo = "skip") |>
+    plotly::add_lines(y = ~mean, name = "Mean health", line = list(color = hv_pal()$blue, width = 2),
                       text = ~sprintf("Time %d<br>Mean health %.1f<br>10%%-90%%: %.0f-%.0f", time, mean, q10, q90),
                       hoverinfo = "text") |>
     .base_layout(xlab = "Time step", ylab = "Health") |>
@@ -205,7 +242,7 @@ plot_health_time <- function(ht, h0) {
 
 plot_survival <- function(ht) {
   plotly::plot_ly(ht, x = ~time, y = ~alive, type = "scatter", mode = "lines+markers",
-                  line = list(color = COL_MODEL[1], width = 2, shape = "hv"), marker = list(size = 8, color = COL_MODEL[1]),
+                  line = list(color = hv_pal()$blue, width = 2, shape = "hv"), marker = list(size = 8, color = hv_pal()$blue),
                   text = ~sprintf("Time %d<br>Alive: %.1f%%", time, 100 * alive), hoverinfo = "text",
                   showlegend = FALSE) |>
     .base_layout(xlab = "Time step", ylab = "Share alive") |>
@@ -221,10 +258,11 @@ plot_agent_timelines <- function(sim, n_show = 25) {
   code_map <- setNames(seq_along(COL_STATE) - 1, names(COL_STATE))
   ad$code <- code_map[as.character(ad$state_name)]
   n <- length(COL_STATE)
+  cs <- col_state()
   scale <- list()
   for (i in seq_len(n)) {
-    scale[[length(scale) + 1]] <- c((i - 1) / n, COL_STATE[[i]])
-    scale[[length(scale) + 1]] <- c(i / n - 1e-6, COL_STATE[[i]])
+    scale[[length(scale) + 1]] <- c((i - 1) / n, cs[[i]])
+    scale[[length(scale) + 1]] <- c(i / n - 1e-6, cs[[i]])
   }
   scale[[length(scale)]][1] <- 1
   health_txt <- if ("health" %in% names(ad)) sprintf("<br>Health after step: %s", ad$health) else ""
@@ -253,7 +291,7 @@ plot_env_grid <- function(g, metric = "hv_rate", LA = NULL, LL = NULL, source = 
       ifelse(is.na(df$anticipatory_share), "-", sprintf("%.0f%%", 100 * df$anticipatory_share)),
       ifelse(is.na(df$reactive_share), "-", sprintf("%.0f%%", 100 * df$reactive_share)))
     p <- plotly::plot_ly(df, x = ~LA, y = ~LL, z = ~z, type = "heatmap", source = source,
-                         colorscale = SEQ_BLUE, zmin = 0, zmax = zmax,
+                         colorscale = hv_pal()$seq, zmin = 0, zmax = zmax,
                          showscale = (i == length(Ks)),
                          colorbar = list(title = list(text = METRIC_NAMES[[metric]], side = "right"),
                                          tickformat = ".0%", len = 0.9, thickness = 12),
@@ -261,7 +299,7 @@ plot_env_grid <- function(g, metric = "hv_rate", LA = NULL, LL = NULL, source = 
       plotly::layout(xaxis = list(title = ""), yaxis = list(title = ""))
     if (!is.null(LA) && !is.null(LL)) {
       p <- plotly::add_trace(p, x = LA, y = LL, type = "scatter", mode = "markers", inherit = FALSE,
-                             marker = list(symbol = "circle-open", size = 14, color = "#191919",
+                             marker = list(symbol = "circle-open", size = 14, color = hv_pal()$ring,
                                            line = list(width = 2)),
                              name = "Selected environment", showlegend = FALSE,
                              hoverinfo = "text", text = "Environment used in Explore")
@@ -295,8 +333,8 @@ plot_sweep <- function(res, param, metric) {
   res$x <- res[[param]]
   variants <- unique(res$variant)
   all_variants <- names(explorer_variant_specs(35))
-  pal <- setNames(COL_MODEL[match(variants, all_variants)], variants)
-  pal[is.na(pal)] <- "#666666"
+  pal <- setNames(col_model()[match(variants, all_variants)], variants)
+  pal[is.na(pal)] <- hv_pal()$text2
   pct <- metric != "mean_final_health"
   fmt <- if (pct) "%.1f%%" else "%.2f"
   mult <- if (pct) 100 else 1
@@ -318,8 +356,8 @@ plot_compare_mechanism <- function(res) {
     data.frame(variant = res$variant, mechanism = "Reactive", rate = res$reactive_rate, share = res$reactive_share)
   )
   long$mechanism <- factor(long$mechanism, levels = c("Anticipatory", "Reactive"))
-  plotly::plot_ly(long, y = ~variant, x = ~rate, color = ~mechanism, colors = COL_MECH[1:2], type = "bar",
-                  orientation = "h", marker = list(line = list(color = "#ffffff", width = 1)),
+  plotly::plot_ly(long, y = ~variant, x = ~rate, color = ~mechanism, colors = col_mech()[1:2], type = "bar",
+                  orientation = "h", marker = list(line = list(color = hv_pal()$surface, width = 1)),
                   text = ~sprintf("%s<br>%s: %.1f%% (%s of hypervigilance)", variant, mechanism, 100 * rate,
                                   ifelse(is.na(share), "-", sprintf("%.0f%%", 100 * share))),
                   hoverinfo = "text", textposition = "none") |>
@@ -332,7 +370,7 @@ plot_compare_metric <- function(res, metric) {
   if (nrow(res) == 0) return(explorer_empty_plot("Not defined for these models"))
   res$variant <- factor(res$variant, levels = rev(unique(res$variant)))
   all_variants <- names(explorer_variant_specs(35))
-  cols <- COL_MODEL[match(as.character(res$variant), all_variants)]
+  cols <- col_model()[match(as.character(res$variant), all_variants)]
   pct <- metric != "mean_final_health"
   plotly::plot_ly(res, y = ~variant, x = res[[metric]], type = "bar", orientation = "h",
                   marker = list(color = cols),

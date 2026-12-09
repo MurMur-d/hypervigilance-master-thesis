@@ -61,27 +61,45 @@ theme <- bs_theme(
   version = 5,
   primary = "#2370cd",
   "body-bg" = "#f7f8fa",
+  "body-bg-dark" = "#141518",
+  "body-color-dark" = "#e6e6e6",
   "border-radius" = "0.6rem",
   base_font = font_collection("system-ui", "-apple-system", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"),
   "font-size-base" = "0.95rem"
 )
 
 app_css <- "
-.hv-info { color:#8a8a8a; cursor:help; margin-left:4px; font-size:0.85em; }
-.card { border:1px solid #e6e8eb; box-shadow:0 1px 2px rgba(0,0,0,0.03); }
-.card-header { background:#ffffff; font-weight:600; border-bottom:1px solid #eef0f2; }
-.card-header .hv-sub { font-weight:400; color:#666; font-size:0.85em; display:block; margin-top:2px; }
-.bslib-value-box .value-box-title { font-size:0.85rem; color:#555; }
+:root, [data-bs-theme=light] {
+  --hv-blue:#257de0; --hv-orange:#f47230; --hv-aqua:#00b894; --hv-yellow:#f2a600; --hv-grey:#8c8c8c; --hv-tie:#b8b8b8;
+  --hv-card-border:#e6e8eb; --hv-header-border:#eef0f2; --hv-muted:#666666;
+  --hv-warn-bg:#fff6e0; --hv-warn-border:#f2d28a; --hv-warn-text:#7a4b00;
+  --hv-env-bg:#eef4fc; --hv-env-text:#1f3d66;
+}
+[data-bs-theme=dark] {
+  --hv-blue:#338ced; --hv-orange:#e76624; --hv-aqua:#00a888; --hv-yellow:#d28e05; --hv-grey:#6e6e6e; --hv-tie:#7a7a7a;
+  --hv-card-border:#2c2f35; --hv-header-border:#2c2f35; --hv-muted:#9c9c9c;
+  --hv-warn-bg:#3a2d10; --hv-warn-border:#6b5320; --hv-warn-text:#f2d28a;
+  --hv-env-bg:#18263a; --hv-env-text:#b6d5f8;
+  --bs-card-bg:#1c1e22; --bs-body-bg:#141518;
+}
+[data-bs-theme=dark] .card, [data-bs-theme=dark] .bslib-value-box { background:#1c1e22; }
+[data-bs-theme=dark] .sidebar, [data-bs-theme=dark] .bslib-sidebar-layout > .sidebar { background:#1a1c20; }
+[data-bs-theme=dark] .navbar { background:#1a1c20 !important; border-bottom:1px solid #2c2f35; }
+.hv-info { color:var(--hv-muted); cursor:help; margin-left:4px; font-size:0.85em; }
+.card { border:1px solid var(--hv-card-border); box-shadow:0 1px 2px rgba(0,0,0,0.03); }
+.card-header { background:transparent; font-weight:600; border-bottom:1px solid var(--hv-header-border); }
+.card-header .hv-sub { font-weight:400; color:var(--hv-muted); font-size:0.85em; display:block; margin-top:2px; }
+.bslib-value-box .value-box-title { font-size:0.85rem; color:var(--hv-muted); }
 .bslib-value-box .value-box-value { font-size:1.7rem; font-weight:650; }
-.hv-note { color:#666; font-size:0.85rem; }
-.hv-warn { background:#fff6e0; border:1px solid #f2d28a; color:#7a4b00; padding:8px 10px; border-radius:8px; font-size:0.85rem; }
-.hv-env { background:#eef4fc; border-radius:8px; padding:8px 10px; font-size:0.85rem; color:#1f3d66; }
+.hv-note { color:var(--hv-muted); font-size:0.85rem; }
+.hv-warn { background:var(--hv-warn-bg); border:1px solid var(--hv-warn-border); color:var(--hv-warn-text); padding:8px 10px; border-radius:8px; font-size:0.85rem; }
+.hv-env { background:var(--hv-env-bg); border-radius:8px; padding:8px 10px; font-size:0.85rem; color:var(--hv-env-text); }
 .sidebar .accordion-button { font-weight:600; }
 .hv-about { max-width: 860px; }
 .hv-about h4 { margin-top: 1.2rem; }
 .hv-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
 .hv-controls .form-group { margin-bottom:0; }
-.hv-legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-weight:400; font-size:0.82rem; color:#444; }
+.hv-legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-weight:400; font-size:0.82rem; }
 .hv-chip { display:inline-flex; align-items:center; gap:6px; }
 .hv-swatch { width:12px; height:12px; border-radius:3px; display:inline-block; }
 "
@@ -139,7 +157,7 @@ sidebar_ui <- sidebar(
                   min = 100, max = 5000, value = DEF$N, step = 100)
     )
   ),
-  actionButton("reset", "Reset to thesis defaults", class = "btn-outline-secondary btn-sm w-100")
+  actionButton("reset", "Reset to thesis defaults", class = "btn-outline-primary btn-sm w-100")
 )
 
 explore_ui <- nav_panel(
@@ -301,11 +319,24 @@ ui <- page_navbar(
   fillable = FALSE,
   header = tags$head(tags$style(HTML(app_css))),
   sidebar = sidebar_ui,
-  explore_ui, envmap_ui, sweep_ui, compare_ui, about_ui
+  explore_ui, envmap_ui, sweep_ui, compare_ui, about_ui,
+  nav_spacer(),
+  nav_item(input_dark_mode(id = "dark_mode"))
 )
 
 # ---- Server ---------------------------------------------------------------------
 server <- function(input, output, session) {
+
+  # Every chart reads the light/dark mode when it is built (see hv_pal() in
+  # helpers/explorer_plots.R), so charts re-render when the toggle changes.
+  renderPlotly <- function(expr, env = parent.frame(), quoted = FALSE) {
+    if (!quoted) expr <- substitute(expr)
+    wrapped <- bquote({
+      options(hv.dark = identical(input$dark_mode, "dark"))
+      .(expr)
+    })
+    plotly::renderPlotly(wrapped, env = env, quoted = TRUE)
+  }
 
   # Keep the threshold slider inside the health range.
   observeEvent(input$h0, {
