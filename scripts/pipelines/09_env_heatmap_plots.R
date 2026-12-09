@@ -662,6 +662,13 @@ run_env_heatmap_by_model_for_h0 <- function(
 # =============================================================================
 # Function calls (independent)
 # =============================================================================
+# These example calls are NOT run when this file is sourced by
+# scripts/pipelines/09_run_all_plots.R (which only needs the functions above).
+# To run them, set the environment variable HV_RUN_ENV_HEATMAP_EXTRAS=true
+# after defining env_grid, states, T_steps, N_agents, C, d, k_values and
+# deltaD (as done in 09_run_all_plots.R).
+if (identical(tolower(Sys.getenv("HV_RUN_ENV_HEATMAP_EXTRAS", "")), "true")) {
+if (!exists("D") && exists("deltaD")) D <- deltaD
 source("R/plotting/env_heatmaps/00_data_prep_environment_heatmap_data.R")
 
 
@@ -739,7 +746,4 @@ run_env_heatmap_by_model_for_h0(
 # =============================================================================
 # p <- plot_env_heatmaps(real_data = env_grid)
 # print(class(p))
-
-
-print(env_heatmap_plot)
-print(class(env_heatmap_plot))
+}

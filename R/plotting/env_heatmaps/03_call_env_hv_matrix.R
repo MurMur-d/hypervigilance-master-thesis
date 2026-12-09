@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# File: R/plotting/env_hv_matrix/03_call_env_hv_matrix.R
+# File: R/plotting/env_heatmaps/03_call_env_hv_matrix.R
 # =============================================================================
 # ROLE / INTENT
 # -----------------------------------------------------------------------------
@@ -28,7 +28,7 @@
 
 # Set the `FIGURE_SCRIPT` variable for logging purposes, which helps track the 
 # execution of the current script in large pipelines.
-FIGURE_SCRIPT <- "R/plotting/env_hv_matrix/03_call_env_hv_matrix.R"
+FIGURE_SCRIPT <- "R/plotting/env_heatmaps/03_call_env_hv_matrix.R"
 
 # Source the shared configuration script which sets up:
 #   - Global theme settings (e.g., `theme_vigilance()`).

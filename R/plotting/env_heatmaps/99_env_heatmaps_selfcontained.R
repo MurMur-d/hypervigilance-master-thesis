@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# File: R/plotting/env_heatmaps/99_env_heatmaps_selfcontained_restructured.R
+# File: R/plotting/env_heatmaps/99_env_heatmaps_selfcontained.R
 #
 # Purpose
 #   Build environment heatmaps showing hypervigilance frequency over a grid of
@@ -19,7 +19,7 @@
 #   - simulate_agents_forward_health(...)       [health simulation]
 #
 # Minimal run:
-#   source("R/plotting/env_heatmaps/99_env_heatmaps_selfcontained_restructured.R")
+#   source("R/plotting/env_heatmaps/99_env_heatmaps_selfcontained.R")
 #   build_and_save_env_heatmaps_all_models()
 #
 # Notes on interpretation

@@ -75,7 +75,7 @@ FIGURE_REGISTRY <- tibble::tribble(
   # Environment figures
   "Fig2A", "R/plotting/env_heatmaps/03_call_env_heatmaps_by_model.R",
   "Environment heatmaps faceted by model variant",
-  "Fig2B", "R/plotting/env_hv_matrix/03_call_env_hv_matrix.R",
+  "Fig2B", "R/plotting/env_heatmaps/03_call_env_hv_matrix.R",
   "Environment hypervigilance matrix summary",
   "Fig2C", "R/plotting/env_heatmaps/03_call_env_heatmaps_with_region_key.R",
   "Environment heatmaps with region key",

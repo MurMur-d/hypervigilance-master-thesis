@@ -243,7 +243,7 @@ build_environment_flextables <- function(env_tables) {
 # ---------------------------------------------------------------------------------------------------
 write_apa_word <- function(
   ft_list,
-  target = file.path("tables", "Hypervigilance_Tables_A1_to_A6.docx")
+  target = file.path(if (exists("DIR_TABLES")) DIR_TABLES else file.path("outputs", "tables"), "Hypervigilance_Tables_A1_to_A6.docx")
 ) {
   # Ensure parent directory exists (safe to call repeatedly)
   dir.create(dirname(target), showWarnings = FALSE, recursive = TRUE)

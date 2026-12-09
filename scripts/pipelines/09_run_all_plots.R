@@ -36,7 +36,7 @@ plot_scripts <- c(
   "R/plotting/symmetry_risk/03_plot_symmetry_risk.R",
   "R/plotting/health/03_plot_health_policy_bars.R",
   "R/plotting/health/03_plot_health_simulation.R",
-  "R/plotting/vigilance_flow/03_plot_vigilance_flow.R"
+  "R/plotting/mechanism_flow/03_plot_vigilance_flow.R"
 )
 for (script_path in plot_scripts) {
   message("Sourcing plot module: ", script_path)
@@ -77,34 +77,29 @@ message(">>> Building environment heatmap grid")
 env_grid <- build_env_heatmaps_for_models()
 
 source("scripts/pipelines/09_env_heatmap_plots.R")
-env_heatmap_outputs <- run_env_heatmap_grid_plots(
+# Build (without saving) the env-grid heatmap with side key; saved below.
+env_heatmap_outputs <- build_env_grid_heatmap_with_key(
   env_grid = env_grid,
-  states = states,
-  T_steps = T_steps,
-  N_agents = N_agents,
-  C = C,
-  D = deltaD,
-  d = d,
-  figure_dir = DIR_FIGURES
+  D_fallback = deltaD
 )
 save_graphs(
-  env_heatmap_outputs$env_heatmap_with_key,
+  env_heatmap_outputs$plot,
   file.path(DIR_FIGURES, "env/env_heatmap_by_model_with_key_side"),
   width = 60, height = 21, dpi = 450, bg = "white", model = "basic"
 )
 
-basic_env_outputs <- run_basic_env_heatmap_plot(
+# Build (without saving) the basic-model-only heatmap with key; saved below.
+basic_env_outputs <- build_basic_env_heatmap_with_key(
   states = states,
   T_steps = T_steps,
   N_agents = N_agents,
   C = C,
   D = deltaD,
   d = d,
-  k_values = k_values,
-  figure_dir = DIR_FIGURES
+  k_values = k_values
 )
 save_graphs(
-  basic_env_outputs$basic_env_with_key,
+  basic_env_outputs$plot,
   file.path(DIR_FIGURES, "env/basic_hypervigilance_heatmap_by_K_with_key"),
   width = 30, height = 7.4, dpi = 450, bg = "white", model = "basic"
 )
@@ -126,7 +121,7 @@ print(bivariate_mechanism)
 write_plot("mechanism/mechanism_bivariate", bivariate_mechanism)
 
 split_mechanism <- plot_env_split_mechanism_heatmaps(mechanism_df, threshold_lines = threshold_lines)
-print()
+print(split_mechanism)
 write_plot("mechanism/mechanism_split", split_mechanism)
 
 stacked_mechanism <- plot_env_stacked_hv_bars(

@@ -54,9 +54,9 @@ The committed `renv.lock` file records the package versions used in the local R 
 ## Repository Structure
 
 ```text
-hypervigilance-thesis/
+hypervigilance-master-thesis/
 ├── README.md
-├── LICENSE
+├── renv.lock
 ├── .gitignore
 ├── R/
 │   ├── core/        # Setup, shared defaults, caching, plotting utilities
@@ -100,6 +100,8 @@ The core model implementations are located in `R/models/`. Shared assumptions, d
 | Figure-only reproduction   | `scripts/run_thesis_figures.R`                |
 | Plot orchestration         | `scripts/pipelines/09_run_all_plots.R`        |
 | Tests                      | `tests/testthat.R` and `tests/smoke_prep.R`   |
+
+Run the tests from the repository root with `Rscript tests/testthat.R` and `Rscript tests/smoke_prep.R`. They also run automatically on GitHub Actions for every push.
 
 ---
 
