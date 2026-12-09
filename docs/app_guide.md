@@ -1,18 +1,26 @@
 # App Guide
 
-Run the app with:
+Run the app from the repository root with:
 
 ```r
 shiny::runApp("app")
 ```
 
-The sidebar controls model type, vigilance cost, damage parameters, time horizon, environment probabilities, simulation size, and health-model settings.
+The sidebar sets the model (Basic, Health, or Health with a terminal reward),
+the costs and damage (K, C, D, d), the environment (stressor arrival LA and
+leaving LL), the time horizon T and the number of simulated agents. Settings
+that break the model constraint K + d <= C + D are flagged in the sidebar
+instead of crashing the app.
 
 Main app areas:
 
-- **Introduction:** conceptual summary and model overview.
-- **Manuscript:** main thesis-style figures.
-- **Forward Simulation:** simulated trajectories and population summaries.
-- **Appendix:** additional risk, autocorrelation, policy, and mechanism analyses.
+- **Explore:** policy, simulation and hypervigilance for one environment; updates live.
+- **Environment map:** hypervigilance across the LA x LL grid for chosen K values; click a cell to explore it.
+- **Parameter sweep:** the effect of one parameter on an outcome, per model variant.
+- **Compare models:** all five thesis model variants side by side.
+- **About:** model summary and definitions.
 
-For reproducible scripted outputs, use `scripts/reproduce/00_reproduce_everything.R` rather than relying on interactive app state.
+See `app/README.md` for details on how the app calls the models and on hosting.
+
+For reproducible scripted outputs (the thesis figures), use
+`scripts/reproduce/00_reproduce_everything.R` rather than the app.
