@@ -87,7 +87,7 @@ PARAM_NAMES <- c(K = "Vigilance cost K", C = "Relaxed cost C", D = "Damage when 
       legend = list(orientation = "h", x = 0, y = 1.02, xanchor = "left", yanchor = "bottom",
                     bgcolor = "rgba(0,0,0,0)", traceorder = "normal"),
       hoverlabel = list(bgcolor = P$hover_bg, bordercolor = P$hover_border, font = list(color = P$text)),
-      margin = list(l = 60, r = 20, t = 50, b = 50),
+      margin = list(l = 60, r = 20, t = 20, b = 50),
       ...
     ) |>
     plotly::config(displaylogo = FALSE,
@@ -147,7 +147,7 @@ plot_policy_basic <- function(pol) {
   plotly::plot_ly(pol, x = ~time, y = ~label_name, z = ~code, type = "heatmap",
                   colorscale = .action_scale(), zmin = 0, zmax = 2, showscale = FALSE,
                   text = ~hover, hoverinfo = "text", xgap = 2, ygap = 2) |>
-    .base_layout(xlab = "Decision time (0 = before anything is observed)", ylab = "") |>
+    .base_layout(xlab = "Decision time (0 = start)", ylab = "") |>
     plotly::layout(xaxis = list(dtick = 1, showgrid = FALSE), yaxis = list(showgrid = FALSE),
                    margin = list(l = 250))
 }

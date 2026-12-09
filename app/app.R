@@ -87,7 +87,7 @@ app_css <- "
 [data-bs-theme=dark] .navbar { background:#1a1c20 !important; border-bottom:1px solid #2c2f35; }
 .hv-info { color:var(--hv-muted); cursor:help; margin-left:4px; font-size:0.85em; }
 .card { border:1px solid var(--hv-card-border); box-shadow:0 1px 2px rgba(0,0,0,0.03); }
-.card-header { background:transparent; font-weight:600; border-bottom:1px solid var(--hv-header-border); }
+.card-header { display:block !important; background:transparent; font-weight:600; border-bottom:1px solid var(--hv-header-border); }
 .card-header .hv-sub { font-weight:400; color:var(--hv-muted); font-size:0.85em; display:block; margin-top:2px; }
 .bslib-value-box .value-box-title { font-size:0.85rem; color:var(--hv-muted); }
 .bslib-value-box .value-box-value { font-size:1.7rem; font-weight:650; }
@@ -96,6 +96,10 @@ app_css <- "
 .hv-env { background:var(--hv-env-bg); border-radius:8px; padding:8px 10px; font-size:0.85rem; color:var(--hv-env-text); }
 .sidebar .accordion-button { font-weight:600; }
 .hv-about { max-width: 860px; }
+.hv-howto .accordion-button { font-weight:600; }
+.hv-howto ul { margin-bottom:0.3rem; padding-left:1.2rem; }
+.hv-howto li { margin-bottom:0.35rem; }
+.hv-dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 3px 0 1px; vertical-align:baseline; }
 .hv-about h4 { margin-top: 1.2rem; }
 .hv-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
 .hv-controls .form-group { margin-bottom:0; }
@@ -160,8 +164,27 @@ sidebar_ui <- sidebar(
   actionButton("reset", "Reset to thesis defaults", class = "btn-outline-primary btn-sm w-100")
 )
 
+howto_ui <- accordion(
+  class = "hv-howto mb-3", open = TRUE,
+  accordion_panel(
+    "How to read this",
+    tags$ul(
+      tags$li(strong("Hypervigilance"), " means the agent was vigilant and then no stressor came. The rate is the share of safe steps where that happened. ",
+              "It can still be the best choice: the agent knows the odds, not the future."),
+      tags$li(strong("Anticipatory"), " hypervigilance: being vigilant while things are calm, to prepare for a stressor that is likely to arrive. ",
+              "It appears mainly when stressors arrive often (high LA) and vigilance is cheap (low K)."),
+      tags$li(strong("Reactive"), " hypervigilance: staying vigilant right after a stressor, in case it lingers or comes back. ",
+              "In the thesis this is the main source of hypervigilance."),
+      tags$li("Move a slider on the left and the charts update within a second or two. In the charts, ",
+              tags$span(class = "hv-dot", style = "background:var(--hv-orange)"), "orange means vigilant and ",
+              tags$span(class = "hv-dot", style = "background:var(--hv-blue)"), "blue means relaxed. Hover over anything for exact numbers.")
+    )
+  )
+)
+
 explore_ui <- nav_panel(
   "Explore",
+  howto_ui,
   layout_columns(
     fill = FALSE, col_widths = c(3, 3, 3, 3),
     value_box(title = "Hypervigilance rate", value = textOutput("vb_hv"),
