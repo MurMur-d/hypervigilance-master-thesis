@@ -48,7 +48,7 @@ log_figure_start(FIGURE_SCRIPT)
 # without affecting the rest of the pipeline. It also ensures consistency in the visualization 
 # style across multiple figures and scripts.
 
-source("R/plotting/vigilance_flow/03_plot_vigilance_flow.R")
+source("R/plotting/mechanism_flow/03_plot_vigilance_flow.R")
 
 # =============================================================================
 # End of Script

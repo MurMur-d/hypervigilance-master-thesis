@@ -214,7 +214,7 @@ build_max_hv_flextable <- function(table_data) {
 #' @param ft flextable object created by `build_max_hv_flextable()`
 save_max_hv_table <- function(ft) {
   # Ensure output directory exists. recursive=TRUE avoids failure if parent folders are missing.
-  dir.create("tables", showWarnings = FALSE, recursive = TRUE)
+  dir.create(if (exists("DIR_TABLES")) DIR_TABLES else file.path("outputs", "tables"), showWarnings = FALSE, recursive = TRUE)
 
   # Create a new Word document object.
   doc <- read_docx()
@@ -223,7 +223,7 @@ save_max_hv_table <- function(ft) {
   doc <- doc %>% body_add_flextable(ft)
 
   # Write the .docx to disk.
-  print(doc, target = file.path("tables", "Max_HV_Grid_Table.docx"))
+  print(doc, target = file.path(if (exists("DIR_TABLES")) DIR_TABLES else file.path("outputs", "tables"), "Max_HV_Grid_Table.docx"))
 }
 
 

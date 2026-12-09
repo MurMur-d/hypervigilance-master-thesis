@@ -2,7 +2,7 @@
 
 ## Requirements
 
-Use R 4.3.1 or later. The thesis work was developed with R 4.4.0.
+Use R 4.3.1 or later. The thesis work was developed with R 4.4.1 (the version recorded in `renv.lock`).
 
 Core packages used by the app and analysis include:
 
@@ -42,6 +42,12 @@ Run:
 testthat::test_dir("tests/testthat")
 source("tests/smoke_prep.R")
 ```
+
+The tests check that every script parses, that all sourced files exist, that the models run on a tiny example, and that every plotting module used by the pipeline loads. They do not check or constrain model results.
+
+## Output locations
+
+Figures are written to `outputs/figures/` and Word tables to `outputs/tables/`.
 
 ## Caches
 

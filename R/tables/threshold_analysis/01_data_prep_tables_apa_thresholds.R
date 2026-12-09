@@ -90,12 +90,12 @@ build_table_X1 <- function(vertical_raw) {
     # ---- Step 2: compute ΔHV and an interpretation label ----------------------------------------
     mutate(
       # ΔHV is only meaningful when both sides are available.
-      ΔHV = if_else(
+      `ΔHV` = if_else(
         is.na(hv_below) | is.na(hv_above),
         NA_real_,
         round(abs(hv_above - hv_below), 2)
       ),
-      Interpretation = classify_switch(ΔHV),
+      Interpretation = classify_switch(`ΔHV`),
 
       # ---- Step 3: recode model names to paper display names -----------------------------------
       # `threshold_model_name_map` is supplied by utils_table_helpers.R.
@@ -143,12 +143,12 @@ build_table_X2 <- function(horizontal_raw) {
   horizontal_raw %>%
     filter(vigilance_cost %in% allowed_costs) %>%
     mutate(
-      ΔHV = if_else(
+      `ΔHV` = if_else(
         is.na(hv_below) | is.na(hv_above),
         NA_real_,
         round(abs(hv_above - hv_below), 2)
       ),
-      Interpretation = classify_switch(ΔHV),
+      Interpretation = classify_switch(`ΔHV`),
       Model = dplyr::recode(
         as.character(model),
         !!!threshold_model_name_map,
@@ -183,12 +183,12 @@ build_table_X3 <- function(diagonal_raw) {
   diagonal_raw %>%
     filter(vigilance_cost %in% allowed_costs) %>%
     mutate(
-      ΔHV = if_else(
+      `ΔHV` = if_else(
         is.na(hv_below) | is.na(hv_above),
         NA_real_,
         round(abs(hv_above - hv_below), 2)
       ),
-      Interpretation = classify_switch(ΔHV),
+      Interpretation = classify_switch(`ΔHV`),
       Model = dplyr::recode(
         as.character(model),
         !!!threshold_model_name_map,
@@ -280,7 +280,7 @@ ft_X3 <- flextable::colformat_num(ft_X3, j = num_cols_X3, digits = 2, na_str = "
 #   - Table X2
 #   - blank paragraph spacer
 #   - Table X3
-dir.create("tables", showWarnings = FALSE, recursive = TRUE)
+dir.create(if (exists("DIR_TABLES")) DIR_TABLES else file.path("outputs", "tables"), showWarnings = FALSE, recursive = TRUE)
 
 doc <- read_docx()
 
@@ -294,4 +294,4 @@ doc <- doc %>%
   body_add_flextable(ft_X3)
 
 # Final write
-print(doc, target = file.path("tables", "Threshold_Tables_X1_to_X3.docx"))
+print(doc, target = file.path(if (exists("DIR_TABLES")) DIR_TABLES else file.path("outputs", "tables"), "Threshold_Tables_X1_to_X3.docx"))

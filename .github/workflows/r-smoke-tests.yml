@@ -36,6 +36,14 @@ jobs:
             any::ggalluvial
             any::ggforce
             any::ggnewscale
+            any::officer
+            any::flextable
+            any::readr
+            any::gtable
+            any::plotly
+            any::digest
+            any::rlang
+            any::rempsyc
 
       - name: Run testthat tests
         run: Rscript -e 'testthat::test_dir("tests/testthat")'
